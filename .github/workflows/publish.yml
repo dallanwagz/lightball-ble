@@ -1,0 +1,23 @@
+name: Publish to PyPI
+
+# Publishes on a GitHub Release using PyPI Trusted Publishing (OIDC).
+# One-time setup: on PyPI, add a trusted publisher for this repo + workflow
+# (github.com/dallanwagz/lightball-ble, workflow publish.yml, environment pypi).
+on:
+  release:
+    types: [published]
+
+jobs:
+  build-and-publish:
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install build
+      - run: python -m build
+      - uses: pypa/gh-action-pypi-publish@release/v1
