@@ -22,6 +22,14 @@ def test_common_mode_brightness_is_inverted() -> None:
     assert payload[3 + 7] == 4 - 2
 
 
+def test_dest_addresses_one_ball() -> None:
+    """A non-zero dest is written as the little-endian destination prefix."""
+    assert protocol.common_mode_payload(1, 0, 2, 1)[:2] == b"\x00\x00"  # broadcast
+    assert protocol.common_mode_payload(1, 0, 2, 1, dest=0xEB11)[:2] == b"\x11\xeb"
+    assert protocol.power_payload(False, 1, dest=0xE5D5)[:2] == b"\xd5\xe5"
+    assert protocol.show_payload(6, 1, dest=0xEB11)[:2] == b"\x11\xeb"
+
+
 def test_split_writes_short_packet_single_write() -> None:
     """A <=20 byte packet uses only the first control point."""
     short = b"\x00" * 10
